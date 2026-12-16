@@ -488,8 +488,8 @@
     <div class="panel">
       <h1 data-t="mgrTitle"></h1>
       <p class="lead" data-t="pinHint"></p>
-      <input type="email" id="mEmail" autocomplete="username" style="margin-bottom:10px">
-      <input type="password" id="pin" autocomplete="current-password">
+      <input type="email" id="mEmail" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" style="margin-bottom:10px">
+      <input type="password" id="pin" autocomplete="current-password" autocapitalize="none" autocorrect="off" dir="ltr">
       <div class="err" id="pinErr"></div>
       <button class="btn" onclick="login()" data-t="enter"></button>
       <button class="mgr" id="forgotBtn" onclick="forgot()" data-t="forgot" style="margin-top:14px"></button>
@@ -617,8 +617,10 @@ function submitForm(){
 }
 function login(){
   if(!FB){if($("pin").value===PIN){setMgr(true);show("dash")}else{$("pinErr").textContent=T[lang].badPin}return}
-  fauth.signInWithEmailAndPassword($("mEmail").value.trim(),$("pin").value).then(()=>{setMgr(true);show("dash");startFeed()}).catch(()=>{$("pinErr").textContent=T[lang].badPin})}
-function forgot(){const t=T[lang],e=$("mEmail").value.trim();$("forgotMsg").textContent="";$("pinErr").textContent="";
+  fauth.signInWithEmailAndPassword($("mEmail").value.trim().toLowerCase(),$("pin").value).then(()=>{setMgr(true);show("dash");startFeed()}).catch(e=>{const c=(e&&e.code)||"";
+    const m={"auth/too-many-requests":"محاولات كتير، استنّى شوي وجرّب كمان مرة","auth/network-request-failed":"مشكلة بالإنترنت","auth/operation-not-allowed":"Email/Password مش مفعّل بـ Firebase","auth/invalid-api-key":"إعدادات Firebase غلط"};
+    $("pinErr").textContent=(m[c]||T[lang].badPin)+" ("+c.replace("auth/","")+")"})}
+function forgot(){const t=T[lang],e=$("mEmail").value.trim().toLowerCase();$("forgotMsg").textContent="";$("pinErr").textContent="";
   if(!e){$("pinErr").textContent=t.needEmail;$("mEmail").focus();return}
   fauth.languageCode=lang;fauth.sendPasswordResetEmail(e).then(()=>{$("forgotMsg").textContent=t.resetSent}).catch(()=>{$("pinErr").textContent=t.resetErr})}
 function startFeed(){if(unsub)return;
